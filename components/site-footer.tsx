@@ -18,21 +18,21 @@ export function SiteFooter() {
       <div className="wrap grid gap-10 md:grid-cols-[1.2fr_1fr_1fr_1fr]">
         <div>
           <p className="flex items-center gap-2 font-display text-2xl font-black"><LightbulbMark className="h-10 w-8" />{business.name}</p>
-          <p className="mt-3 max-w-xs text-muted">{business.address.street}, {business.address.locality} {business.address.region} {business.address.postcode}, {business.landmark}.</p>
+          {business.address ? <p className="mt-3 max-w-xs text-muted">{business.address}{business.landmark ? `, ${business.landmark}` : ''}.</p> : null}
           <p className="mt-3"><a className="text-link wrap-anywhere" href={`mailto:${business.email}`}>{business.email}</a></p>
-          <p className="mt-1"><a className="text-link" href={phoneHref()}>{business.phone}</a></p>
+          {business.phone ? <p className="mt-1"><a className="text-link" href={phoneHref()}>{business.phone}</a></p> : null}
         </div>
         <div>
           <h2 className="font-hand text-xl font-normal text-margin">Centre hours</h2>
-          <table className="mt-2 w-full max-w-56 text-[.95rem]">
-            <caption className="sr-only">Centre hours, Melbourne time</caption>
+          {business.hours.length > 0 ? <table className="mt-2 w-full max-w-56 text-[.95rem]">
+            <caption className="sr-only">Centre hours</caption>
             <tbody>
               {business.hours.map(entry => <tr key={entry.day} className="border-b border-rule/70">
                 <th scope="row" className="py-1 pr-3 text-left font-bold"><abbr title={entry.day} className="no-underline">{shortDay[entry.day]}</abbr></th>
                 <td className="py-1 tabular-nums">{entry.opens ? `${entry.opens}–${entry.closes}` : 'Closed'}</td>
               </tr>)}
             </tbody>
-          </table>
+          </table> : <p className="mt-2 text-[.95rem] text-muted">By appointment — enquire by email.</p>}
         </div>
         <div>
           <h2 className="font-hand text-xl font-normal text-margin">Term dates</h2>

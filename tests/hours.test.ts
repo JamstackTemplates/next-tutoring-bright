@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DAYS, openingLabel, validateHours, type OpeningHours } from '../lib/hours.ts';
+import { DAYS, openingLabel, parseOpeningHours, validateHours, type OpeningHours } from '../lib/hours.ts';
 
 const hours: OpeningHours[] = DAYS.map(day => day === 'Monday' ? { day } : { day, opens: '09:00', closes: '17:00' });
 const at = (date: string, zone = 'America/New_York') => openingLabel(hours, zone, new Date(date));
@@ -30,9 +30,15 @@ test('invalid/incomplete/overnight intervals name the weekday to fix', () => {
   assert.throws(() => validateHours(hours.map(x => x.day === 'Tuesday' ? { ...x, closes: undefined } : x)), /Tuesday/);
 });
 
-// Lightbulb Tutoring's centre hours in Australia/Melbourne (AEST UTC+10, AEDT UTC+11).
+// Sample centre hours in Australia/Melbourne (AEST UTC+10, AEDT UTC+11).
 import { business } from '../content/business.ts';
-const centre = (iso: string) => openingLabel(business.hours, 'Australia/Melbourne', new Date(iso));
+const sampleCentreHours = parseOpeningHours('Mo-Th 15:30–20:30; Fr 15:30–18:30; Sa 08:30–15:00');
+const centre = (iso: string) => openingLabel(sampleCentreHours, 'Australia/Melbourne', new Date(iso));
+test('configured centre hours form a valid schedule when supplied', () => {
+  if (business.hours.length > 0) assert.doesNotThrow(() => validateHours(business.hours));
+  assert.deepEqual(parseOpeningHours(''), []);
+  assert.equal(openingLabel([], 'Australia/Melbourne', new Date('2026-11-25T04:30:00Z')), 'See opening hours');
+});
 test('centre hours: weekday afternoon opening and evening closing', () => {
   // Wednesday 25 Nov 2026, AEDT.
   assert.equal(centre('2026-11-25T04:29:00Z'), 'Closed · opens today at 15:30');

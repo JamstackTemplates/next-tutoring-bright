@@ -1,0 +1,28 @@
+{
+  "domain": "acornoaktuition.example",
+  "values": {
+    "name": "Acorn & Oak Tuition",
+    "timeZone": "Europe/London",
+    "description": "Friendly small-group and one-to-one tuition in Bristol for primary and GCSE learners, with weekly classes, clear notes and a free check.",
+    "headline": "Confident learners, real growth",
+    "introduction": "Supportive weekly tuition for primary and secondary pupils in Clifton, Bristol — calm teachers, small groups, and steady confidence that carries back to school.",
+    "email": "hello@acornoaktuition.example",
+    "phone": "+44 117 496 0248",
+    "address": {
+      "streetAddress": "Suite 2, 48 Whiteladies Road",
+      "addressLocality": "Bristol",
+      "addressRegion": "",
+      "postalCode": "BS8 2NH",
+      "addressCountry": "GB"
+    },
+    "hours": {
+      "monday": "15:00–19:30",
+      "tuesday": "15:00–19:30",
+      "wednesday": "15:00–19:30",
+      "thursday": "15:00–19:30",
+      "friday": "",
+      "saturday": "09:00–13:30",
+      "sunday": ""
+    }
+  }
+}

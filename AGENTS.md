@@ -23,7 +23,7 @@ children of named React components, in page order. Backing components in `compon
 markup, Tailwind styles, accessibility and behavior.
 
 Typed data lives in `content/` and is validated by `lib/validate-content.ts`:
-- `content/business.ts`: name, tagline, email, phone, address, directions, seven-day hours, enquiry copy
+- `content/business.ts`: top-level bindable literals (`headline`, `introduction`, `publicEmail`, `publicPhone`, `mapAddress`, `addressLandmark`, `addressDirections`, `openingSchedule`) alongside `centreName`/`centreDescription` from `site.config.json`, plus enquiry copy
 - `content/year-bands.ts`: five year-level bands and their pencil colour tokens
 - `content/subjects.ts`: ten subjects, topics, session lengths, group prices and icon keys
 - `content/pricing.ts`: shared one-to-one price, free learning check and invoicing note

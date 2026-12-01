@@ -6,7 +6,7 @@ import { subjectIcons, subjects } from '../content/subjects.ts';
 import { rooms, sessions, terms, weekdays, homePlannerSessionIds } from '../content/timetable.ts';
 import { accessories, badgeColours, hairStyles, skinTones, tutors } from '../content/tutors.ts';
 import { pencilColours, yearBands } from '../content/year-bands.ts';
-import { DAYS, validateHours } from './hours.ts';
+import { DAYS, validateHours, type OpeningHours } from './hours.ts';
 import { clockPattern, toMinutes } from './timetable.ts';
 
 export const allContent = { yearBands, subjects, tutors, rooms, terms, sessions, stats, stories, quotes, homePlannerSessionIds };
@@ -44,16 +44,15 @@ const validIsoDate = (value: string) => {
 const utcDay = (value: string) => new Date(`${value}T00:00:00Z`).getUTCDay();
 
 export function validateBusiness() {
-  for (const key of ['name', 'tagline', 'introduction', 'email', 'landmark', 'directions'] as const) requiredText(business[key], `business.${key}`);
+  for (const key of ['name', 'tagline', 'introduction', 'email'] as const) requiredText(business[key], `business.${key}`);
   requireValue(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(business.email), 'business.email', 'expected a public email address');
-  for (const key of ['street', 'locality', 'region', 'postcode', 'country'] as const) requiredText(business.address[key], `business.address.${key}`);
-  validateHours(business.hours);
+  if (business.hours.length > 0) validateHours(business.hours);
   requiredText(business.enquiries.title, 'business.enquiries.title');
   requiredText(business.enquiries.introduction, 'business.enquiries.introduction');
   textList(business.enquiries.usefulToInclude, 'business.enquiries.usefulToInclude');
 }
 
-export function validateContent(data: Content = allContent) {
+export function validateContent(data: Content = allContent, centreHours?: readonly OpeningHours[]) {
   validateBusiness();
   for (const [collection, items] of Object.entries(data)) {
     if (Array.isArray(items) && items.length && typeof items[0] === 'object') validateIds(items as { id: string }[], collection);
@@ -129,10 +128,12 @@ export function validateContent(data: Content = allContent) {
     requireValue(data.rooms.some(room => room.id === session.room), `${key}.room`, `unknown room ${session.room}`);
     requireValue(toMinutes(session.end) - toMinutes(session.start) === subject.sessionMinutes, `${key}.end`,
       `expected ${subject.sessionMinutes} minutes to match ${subject.id}`);
-    const dayName = DAYS[weekdays.indexOf(session.day)];
-    const hours = business.hours.find(entry => entry.day === dayName);
-    requireValue(hours?.opens && hours.closes && toMinutes(session.start) >= toMinutes(hours.opens) && toMinutes(session.end) <= toMinutes(hours.closes),
-      `${key}.start`, `expected to fall inside centre hours on ${dayName}`);
+    if (centreHours && centreHours.length > 0) {
+      const dayName = DAYS[weekdays.indexOf(session.day)];
+      const hours = centreHours.find(entry => entry.day === dayName);
+      requireValue(hours?.opens && hours.closes && toMinutes(session.start) >= toMinutes(hours.opens) && toMinutes(session.end) <= toMinutes(hours.closes),
+        `${key}.start`, `expected to fall inside centre hours on ${dayName}`);
+    }
     requireValue(Number.isInteger(session.capacity) && session.capacity >= 1 && session.capacity <= 6, `${key}.capacity`, 'expected a whole number from 1 to 6');
     requireValue(Number.isInteger(session.enrolled) && session.enrolled >= 0 && session.enrolled <= session.capacity, `${key}.enrolled`,
       `expected a whole number from 0 to capacity (${session.capacity})`);

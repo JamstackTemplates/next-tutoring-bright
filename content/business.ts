@@ -1,36 +1,42 @@
-// Lightbulb Tutoring: shared business details. Fictitious sample for the Jamstacks gallery.
-// Page-specific copy lives in each route's app/**/page.tsx; this file holds values reused across
-// pages, metadata and structured data.
-import type { OpeningHours } from '../lib/hours.ts';
+// Shared business details. Page-specific copy lives in each route's app/**/page.tsx;
+// this file holds values reused across pages, metadata and structured data.
+import config from '../site.config.json' with { type: 'json' };
+import { parseOpeningHours, type OpeningHours } from '../lib/hours.ts';
 
-export interface Address {
-  /** Unit or level plus street, e.g. "Level 1, 311 Swanston Street". */
-  street: string;
-  locality: string;
-  /** State abbreviation, e.g. VIC. */
-  region: string;
-  postcode: string;
-  /** ISO 3166 country code. */
-  country: string;
-}
+export const centreName = config.name;
+export const centreDescription = config.description;
+export const headline: string = "Lightbulb moments, every week.";
+export const introduction: string =
+  "Small-group and one-to-one tutoring from Prep to VCE, right opposite the State Library. Patient tutors, clear progress, and a learner who walks out a little taller.";
+export const publicEmail = "hello@next-tutoring-bright.jamstacks.net";
+export const publicPhone: string = "(03) 5550 1287";
+export const mapAddress: string = "Level 1, 311 Swanston Street, Melbourne, VIC 3000, AU";
+export const addressLandmark: string = "opposite the State Library Victoria";
+export const addressDirections: string =
+  "Melbourne Central station is a two-minute walk; trams along Swanston Street stop at the State Library. Come up the stairs or the lift beside the bookshop.";
+export const openingSchedule: string = "Mo-Th 15:30–20:30; Fr 15:30–18:30; Sa 08:30–15:00";
+export const openingHours: OpeningHours[] = parseOpeningHours(openingSchedule);
 
 export interface Business {
-  /** Public display name; also update site.config.json's name when renaming. */
+  /** Public display name; sourced from site.config.json's name. */
   name: string;
-  /** Short line used beside the wordmark and in metadata. */
+  /** Short description sourced from site.config.json's description. */
+  description: string;
+  /** Hero headline for the home page. */
   tagline: string;
-  /** Plain-text introduction used for fallback metadata and structured data. */
+  /** Plain-text introduction used on the homepage and structured data. */
   introduction: string;
   /** Public contact address, never a private notification destination. */
   email: string;
   /** Public number as displayed; blank hides it. */
   phone: string;
-  address: Address;
-  /** A nearby public landmark that helps visitors find the door. */
+  /** Full formatted postal address for display and maps; blank hides map and address blocks. */
+  address: string;
+  /** Optional nearby public landmark that helps visitors find the door. */
   landmark: string;
-  /** How to get here, shown on Home and Contact. */
+  /** Optional directions shown on Home and Contact. */
   directions: string;
-  /** Centre hours, Monday to Sunday. Same-day intervals only (opens before closes). */
+  /** Centre hours, Monday to Sunday. Same-day intervals only (empty hides hours). */
   hours: OpeningHours[];
   /** Contact copy; the hosted form supports name, email and message only. */
   enquiries: {
@@ -44,31 +50,16 @@ export interface Business {
 }
 
 export const business: Business = {
-  name: 'Lightbulb Tutoring',
-  tagline: 'Small-group and one-to-one tutoring from Prep to VCE in Melbourne’s CBD.',
-  introduction:
-    'Small-group and one-to-one tutoring from Prep to VCE in Melbourne’s CBD, with term timetables, friendly tutors and a free learning check.',
-  email: 'hello@next-tutoring-bright.jamstacks.net',
-  phone: '(03) 5550 1287',
-  address: {
-    street: 'Level 1, 311 Swanston Street',
-    locality: 'Melbourne',
-    region: 'VIC',
-    postcode: '3000',
-    country: 'AU',
-  },
-  landmark: 'opposite the State Library Victoria',
-  directions:
-    'Melbourne Central station is a two-minute walk; trams along Swanston Street stop at the State Library. Come up the stairs or the lift beside the bookshop.',
-  hours: [
-    { day: 'Monday', opens: '15:30', closes: '20:30' },
-    { day: 'Tuesday', opens: '15:30', closes: '20:30' },
-    { day: 'Wednesday', opens: '15:30', closes: '20:30' },
-    { day: 'Thursday', opens: '15:30', closes: '20:30' },
-    { day: 'Friday', opens: '15:30', closes: '18:30' },
-    { day: 'Saturday', opens: '08:30', closes: '15:00' },
-    { day: 'Sunday' },
-  ],
+  name: centreName,
+  description: centreDescription,
+  tagline: headline,
+  introduction,
+  email: publicEmail,
+  phone: publicPhone,
+  address: mapAddress,
+  landmark: addressLandmark,
+  directions: addressDirections,
+  hours: openingHours,
   enquiries: {
     title: 'Ask us anything',
     introduction:
@@ -84,8 +75,8 @@ export const business: Business = {
 };
 
 /** One-line postal address for maps and display. */
-export function addressLine(address: Address = business.address): string {
-  return `${address.street}, ${address.locality} ${address.region} ${address.postcode}`;
+export function addressLine(address: string = business.address): string {
+  return address;
 }
 
 /** Digits-only phone for tel: links. */

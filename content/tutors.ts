@@ -1,5 +1,6 @@
 // Tutors. Exactly three are `featured` on the Home page. Every tutor holds a current Working with
 // Children Check (stated once on /tutors/). Portraits are drawn, never photographs.
+import { centreName } from './business.ts';
 
 export const hairStyles = ['bob', 'short', 'curly', 'bun', 'long', 'crop'] as const;
 export const accessories = ['glasses', 'pencil', 'earrings', 'none'] as const;
@@ -32,7 +33,7 @@ export const tutors: Tutor[] = [
   {
     id: 'maya-okafor', name: 'Maya Okafor', role: 'Centre director, English',
     subjects: ['secondary-english', 'vce-english'], qualifications: 'BA (English), MTeach',
-    bio: 'Maya taught English in Melbourne high schools for twelve years before opening Lightbulb. She reads every learner’s first essay herself.',
+    bio: `Maya taught English in local high schools for twelve years before opening ${centreName}. She reads every learner’s first essay herself.`,
     funFact: 'Has read every book on the VCE text list, twice.', featured: true,
     portrait: { hair: 'curly', skin: 'deep', accessory: 'earrings', badgeColour: 'yellow' },
   },

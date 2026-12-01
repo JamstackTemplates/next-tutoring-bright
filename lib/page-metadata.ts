@@ -13,7 +13,7 @@ export function pageMetadata(path: string, title: string, description: string): 
     alternates: { canonical: url },
     openGraph: {
       type: 'website', siteName: business.name, locale: 'en_AU', title, description, url,
-      images: [{ url: image, width: 1200, height: 630, alt: 'Lightbulb Tutoring: a lit lightbulb on exercise-book paper' }],
+      images: [{ url: image, width: 1200, height: 630, alt: `${business.name}: a lit lightbulb on exercise-book paper` }],
     },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
   };

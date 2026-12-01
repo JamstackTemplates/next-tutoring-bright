@@ -3,20 +3,23 @@ import {
   Closing, FeaturedTutors, FindUs, Hero, Highlight, ResultsBand, Steps, Week, YearLevels,
 } from '../components/home';
 import { business } from '../content/business';
+import { splitHeadlineHighlight } from '../lib/headline';
 import { pageMetadata } from '../lib/page-metadata';
 import { businessStructuredData, jsonLd } from '../lib/structured-data';
 
-export const metadata: Metadata = pageMetadata('/', `${business.name}: tutoring from Prep to VCE in Melbourne`, business.introduction);
+export const metadata: Metadata = pageMetadata('/', business.name, business.description || business.introduction);
 
 export default function HomePage() {
+  const heroHeading = splitHeadlineHighlight(business.tagline);
   return <>
     <Hero>
       <Hero.Note>p. 1, today’s lesson</Hero.Note>
-      <Hero.Heading>Lightbulb <Highlight>moments</Highlight>, every week.</Hero.Heading>
-      <Hero.Introduction>
-        Small-group and one-to-one tutoring from Prep to VCE, right opposite the State Library. Patient
-        tutors, clear progress, and a learner who walks out a little taller.
-      </Hero.Introduction>
+      <Hero.Heading>
+        {heroHeading.before}
+        {heroHeading.highlight ? <Highlight>{heroHeading.highlight}</Highlight> : null}
+        {heroHeading.after}
+      </Hero.Heading>
+      <Hero.Introduction>{business.introduction}</Hero.Introduction>
       <Hero.Actions>
         <Hero.Primary>Ask about a free learning check</Hero.Primary>
         <Hero.Secondary href="/timetable/">See the term timetable</Hero.Secondary>

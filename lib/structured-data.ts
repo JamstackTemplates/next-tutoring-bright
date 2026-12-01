@@ -8,6 +8,11 @@ import { absoluteUrl } from './paths.ts';
 export function businessStructuredData() {
   const url = absoluteUrl('/');
   const subjectsUrl = absoluteUrl('/subjects/');
+  const openingHoursSpecification = business.hours
+    .filter(entry => entry.opens && entry.closes)
+    .map(entry => ({
+      '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${entry.day}`, opens: entry.opens, closes: entry.closes,
+    }));
   return {
     '@context': 'https://schema.org',
     '@type': 'EducationalOrganization',
@@ -16,17 +21,8 @@ export function businessStructuredData() {
     email: business.email,
     ...(business.phone ? { telephone: business.phone } : {}),
     ...(url ? { url, image: `${url}og.png` } : {}),
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: business.address.street,
-      addressLocality: business.address.locality,
-      addressRegion: business.address.region,
-      postalCode: business.address.postcode,
-      addressCountry: business.address.country,
-    },
-    openingHoursSpecification: business.hours.filter(entry => entry.opens && entry.closes).map(entry => ({
-      '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${entry.day}`, opens: entry.opens, closes: entry.closes,
-    })),
+    ...(business.address ? { address: business.address } : {}),
+    ...(openingHoursSpecification.length ? { openingHoursSpecification } : {}),
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Subjects',

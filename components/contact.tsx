@@ -38,7 +38,7 @@ function EmailCard({ title, children }: ContentProps & { title: ReactNode }) {
     <h3 className="font-hand text-[1.45rem] font-normal">{title}</h3>
     <p className="mt-1"><a className="text-link text-lg font-bold wrap-anywhere" href={`mailto:${business.email}`}>{business.email}</a></p>
     <div className="mt-2 flex flex-wrap items-center gap-3"><CopyEmail email={business.email} /></div>
-    <p className="mt-3">{children} <a className="text-link font-bold" href={phoneHref()}>{business.phone}</a></p>
+    {business.phone ? <p className="mt-3">{children} <a className="text-link font-bold" href={phoneHref()}>{business.phone}</a></p> : null}
   </div>;
 }
 export const ContactGuidance = Object.assign(Guidance, { Layout: ContactLayout, Heading: GuidanceHeading, Text: GuidanceText, Checklist, EmailCard });
@@ -59,21 +59,24 @@ export function EnquirySheet({ heading, fallback }: { heading: ReactNode; fallba
 }
 
 export function VisitUs({ heading, directionsLabel, hoursTitle }: { heading: ReactNode; directionsLabel: ReactNode; hoursTitle: ReactNode }) {
+  const hasAddress = Boolean(business.address);
+  const hasHours = business.hours.length > 0;
+  if (!hasAddress && !hasHours) return null;
   return <section aria-labelledby="visit-heading" className="graph border-t-2 border-rule/60 py-16">
-    <div className="wrap grid gap-10 lg:grid-cols-[1fr_1fr]">
-      <div>
+    <div className={`wrap grid gap-10 ${hasAddress && hasHours ? 'lg:grid-cols-[1fr_1fr]' : ''}`}>
+      {hasAddress ? <div>
         <h2 id="visit-heading" className="text-[clamp(1.9rem,4vw,2.75rem)]">{heading}</h2>
         <address className="mt-4 text-lg not-italic">
-          <span className="font-bold">{business.address.street}</span><br />
-          {business.address.locality} {business.address.region} {business.address.postcode}, {business.landmark}
+          <span className="font-bold">{business.address}</span>
+          {business.landmark ? <><br />{business.landmark}</> : null}
         </address>
-        <p className="mt-3 max-w-xl text-muted">{business.directions}</p>
+        {business.directions ? <p className="mt-3 max-w-xl text-muted">{business.directions}</p> : null}
         <p className="mt-3"><a className="pencil-link" href={mapDirectionsUrl(addressLine())}>{directionsLabel}</a></p>
-        <div className="sheet mt-8 rotate-1 rounded-md p-3"><CentreMap className="h-auto w-full" /></div>
-      </div>
+        {business.landmark ? <div className="sheet mt-8 rotate-1 rounded-md p-3"><CentreMap className="h-auto w-full" /></div> : null}
+      </div> : null}
       <div className="grid content-start gap-8">
         <HoursCard title={hoursTitle} />
-        <GoogleMap address={`${addressLine()}, Australia`} title={`Map showing ${business.name}, ${addressLine()}`} className="sheet overflow-hidden rounded-md p-2" />
+        {hasAddress ? <GoogleMap address={business.address} title={`Map showing ${business.name}, ${business.address}`} className="sheet overflow-hidden rounded-md p-2" /> : null}
       </div>
     </div>
   </section>;

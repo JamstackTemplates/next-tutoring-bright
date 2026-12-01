@@ -15,9 +15,11 @@ import { ResultsChart } from './art/results-chart';
 import { SubjectIcon } from './art/subject-icon';
 import { YearRuler } from './art/year-ruler';
 import { ContactButton } from './contact-button';
+import { GoogleMap } from './google-map';
 import { OpenBadge } from './open-badge';
 import { BandTag, Spots } from './session-slot';
 import { SiteLink } from './site-link';
+import { TimeZoneNote } from './time-zone-note';
 import { TutorBadge } from './tutor-badge';
 import { subjectById } from '../content/subjects';
 
@@ -232,6 +234,7 @@ export const ResultsBand = Object.assign(ResultsSection, { Heading: ResultsHeadi
 /* ── 7. Find us ─────────────────────────────────────────── */
 
 export function HoursCard({ title }: { title: ReactNode }) {
+  if (business.hours.length === 0) return null;
   return <div className="sheet-ruled relative rounded-[.3rem_.6rem_.4rem_.5rem] p-6 pt-7">
     <div className="absolute -top-5 right-6"><PaperClip className="h-14 w-5" /></div>
     <h3 className="font-hand text-[1.5rem] font-normal text-margin">{title}</h3>
@@ -240,7 +243,7 @@ export function HoursCard({ title }: { title: ReactNode }) {
       <OpenBadge hours={business.hours} />
     </p>
     <table className="mt-4 w-full">
-      <caption className="sr-only">Centre hours, Melbourne time</caption>
+      <caption className="sr-only">Centre hours</caption>
       <tbody>
         {business.hours.map(entry => <tr key={entry.day} className="border-b border-rule/70 last:border-0">
           <th scope="row" className="py-1.5 pr-4 text-left">{entry.day}</th>
@@ -248,17 +251,22 @@ export function HoursCard({ title }: { title: ReactNode }) {
         </tr>)}
       </tbody>
     </table>
-    <p className="mt-3 text-[.85rem] text-muted">Times shown in Melbourne time.</p>
+    <TimeZoneNote />
   </div>;
 }
 
 function FindUsSection({ children, hoursTitle }: ContentProps & { hoursTitle: ReactNode }) {
+  const hasAddress = Boolean(business.address);
+  const hasHours = business.hours.length > 0;
+  if (!hasAddress && !hasHours) return null;
   return <section aria-labelledby="find-us-heading" className="graph border-y-2 border-rule/60 py-16 md:py-20">
-    <div className="wrap grid items-start gap-10 lg:grid-cols-[1.1fr_.9fr]">
-      <div>
+    <div className={`wrap grid items-start gap-10 ${hasAddress && hasHours ? 'lg:grid-cols-[1.1fr_.9fr]' : ''}`}>
+      {hasAddress ? <div>
         {children}
-        <div className="sheet mt-8 -rotate-1 rounded-md p-3"><CentreMap className="h-auto w-full" /></div>
-      </div>
+        {business.landmark
+          ? <div className="sheet mt-8 -rotate-1 rounded-md p-3"><CentreMap className="h-auto w-full" /></div>
+          : <GoogleMap address={business.address} title={`Map showing ${business.name}, ${business.address}`} className="sheet mt-8 overflow-hidden rounded-md p-2" />}
+      </div> : null}
       <HoursCard title={hoursTitle} />
     </div>
   </section>;
@@ -267,16 +275,17 @@ function FindUsHeading({ children }: ContentProps) {
   return <h2 id="find-us-heading" className="text-[clamp(2rem,4.4vw,3.25rem)]">{children}</h2>;
 }
 function FindUsAddress() {
+  if (!business.address && !business.phone) return null;
   return <address className="mt-4 text-lg not-italic">
-    <span className="font-bold">{business.address.street}</span><br />
-    {business.address.locality} {business.address.region} {business.address.postcode}, {business.landmark}<br />
-    <a className="text-link" href={phoneHref()}>{business.phone}</a>
+    {business.address ? <><span className="font-bold">{business.address}</span><br /></> : null}
+    {business.landmark ? <>{business.landmark}<br /></> : null}
+    {business.phone ? <a className="text-link" href={phoneHref()}>{business.phone}</a> : null}
   </address>;
 }
 function FindUsDirections({ children }: ContentProps) {
   return <>
-    <p className="mt-3 max-w-xl text-muted">{business.directions}</p>
-    <p className="mt-3"><a className="pencil-link" href={mapDirectionsUrl(addressLine())}>{children}</a></p>
+    {business.directions ? <p className="mt-3 max-w-xl text-muted">{business.directions}</p> : null}
+    {business.address ? <p className="mt-3"><a className="pencil-link" href={mapDirectionsUrl(addressLine())}>{children}</a></p> : null}
   </>;
 }
 export const FindUs = Object.assign(FindUsSection, { Heading: FindUsHeading, Address: FindUsAddress, Directions: FindUsDirections });

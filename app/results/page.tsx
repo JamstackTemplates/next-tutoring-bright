@@ -3,10 +3,11 @@ import { ResultsChart } from '../../components/art/results-chart';
 import { Closing } from '../../components/home';
 import { PageHead } from '../../components/page-head';
 import { Measure, QuoteNotes, StatCircles, Stories } from '../../components/results';
+import { business } from '../../content/business';
 import { pageMetadata } from '../../lib/page-metadata';
 
 export const metadata: Metadata = pageMetadata('/results/', 'Results',
-  'Progress stories, family quotes and survey figures from Lightbulb Tutoring, with how we measure progress. We never promise marks.');
+  `Progress stories, family quotes and survey figures from ${business.name}, with how we measure progress. We never promise marks.`);
 
 export default function ResultsPage() {
   return <>

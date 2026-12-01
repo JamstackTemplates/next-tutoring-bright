@@ -5,6 +5,8 @@ import { quotes, resultsDisclaimer, stories } from '../content/results.ts';
 import { subjects } from '../content/subjects.ts';
 import { sessions, terms } from '../content/timetable.ts';
 import { tutors } from '../content/tutors.ts';
+import { splitHeadlineHighlight } from '../lib/headline.ts';
+import { parseOpeningHours } from '../lib/hours.ts';
 import { jsonLd } from '../lib/structured-data.ts';
 import { allContent, validateContent, type Content } from '../lib/validate-content.ts';
 
@@ -48,14 +50,33 @@ test('a session’s band must be offered for its subject, and its tutor must tea
     /sessions\.tue-science-1630\.tutor: priya-raman does not teach science/);
 });
 
+test('splitHeadlineHighlight highlights a key word for short, long and unpunctuated headlines', () => {
+  assert.deepEqual(splitHeadlineHighlight('Lightbulb moments, every week.'), {
+    before: 'Lightbulb ',
+    highlight: 'moments',
+    after: ', every week.',
+  });
+  assert.deepEqual(splitHeadlineHighlight('Bright ideas every term'), {
+    before: 'Bright ',
+    highlight: 'ideas',
+    after: ' every term',
+  });
+  assert.deepEqual(splitHeadlineHighlight('Learn'), {
+    before: '',
+    highlight: 'Learn',
+    after: '',
+  });
+});
+
 test('session times are valid, match the subject length and sit inside centre hours', () => {
-  assert.throws(() => validateContent(edited(data => { sessionIn(data, 'mon-early-reading-1600').start = '4pm'; })),
+  const fixtureHours = parseOpeningHours('Mo-Th 15:30–20:30; Fr 15:30–18:30; Sa 08:30–15:00');
+  assert.throws(() => validateContent(edited(data => { sessionIn(data, 'mon-early-reading-1600').start = '4pm'; }), fixtureHours),
     /mon-early-reading-1600\.start: expected 24-hour HH:MM/);
-  assert.throws(() => validateContent(edited(data => { sessionIn(data, 'mon-early-reading-1600').end = '17:30'; })),
+  assert.throws(() => validateContent(edited(data => { sessionIn(data, 'mon-early-reading-1600').end = '17:30'; }), fixtureHours),
     /mon-early-reading-1600\.end: expected 60 minutes/);
-  assert.throws(() => validateContent(edited(data => Object.assign(sessionIn(data, 'fri-selective-entry-1600'), { start: '17:30', end: '19:00' }))),
+  assert.throws(() => validateContent(edited(data => Object.assign(sessionIn(data, 'fri-selective-entry-1600'), { start: '17:30', end: '19:00' })), fixtureHours),
     /fri-selective-entry-1600\.start: expected to fall inside centre hours on Friday/);
-  assert.throws(() => validateContent(edited(data => Object.assign(sessionIn(data, 'sat-science-1100'), { start: '14:30', end: '15:30' }))),
+  assert.throws(() => validateContent(edited(data => Object.assign(sessionIn(data, 'sat-science-1100'), { start: '14:30', end: '15:30' })), fixtureHours),
     /sat-science-1100\.start: expected to fall inside centre hours on Saturday/);
 });
 

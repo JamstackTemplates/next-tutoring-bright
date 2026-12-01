@@ -3,11 +3,12 @@ import { TutorPortrait } from '../../components/art/tutor-portrait';
 import { Closing } from '../../components/home';
 import { PageHead } from '../../components/page-head';
 import { Choosing, StaffroomWall } from '../../components/tutors';
+import { business } from '../../content/business';
 import { tutors } from '../../content/tutors';
 import { pageMetadata } from '../../lib/page-metadata';
 
 export const metadata: Metadata = pageMetadata('/tutors/', 'Tutors',
-  'Meet the six tutors at Lightbulb Tutoring: qualified teachers and subject specialists, each with a current Working with Children Check.');
+  `Meet the six tutors at ${business.name}: qualified teachers and subject specialists, each with a current Working with Children Check.`);
 
 export default function TutorsPage() {
   return <>
